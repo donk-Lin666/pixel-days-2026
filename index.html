@@ -40,7 +40,8 @@
       <symbol id="i-trash" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 3h8v2h4v2H4V5h4V3Zm-3 6h14v11h-2v1H7v-1H5V9Zm4 3v6h2v-6H9Zm4 0v6h2v-6h-2Z"/></symbol>
       <symbol id="i-lock" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M9 10V7h2V5h2v2h2v3h2v11H5V10h4Zm2 4v4h2v-4h-2Z"/></symbol>
       <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z"/></symbol>
-      <symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 9h4l4-4v14l-4-4H3V9Zm11-1h2v2h2v4h-2v2h-2v-2h2v-4h-2V8Zm4-3h2v2h2v10h-2v2h-2v-2h1V9h-1V5Z"/></symbol>
+      <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 4h11v14h-3V8h-5v10H9V4Zm-1 14a3 3 0 1 0 6 0 3 3 0 0 0-6 0Z"/></symbol>
+<symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 9h4l4-4v14l-4-4H3V9Zm11-1h2v2h2v4h-2v2h-2v-2h2v-4h-2V8Zm4-3h2v2h2v10h-2v2h-2v-2h1V9h-1V5Z"/></symbol>
       <symbol id="i-volume-off" viewBox="0 0 24 24"><path d="M3 9h4l4-4v14l-4-4H3V9Zm12 0h2v2h2V9h2v2h-2v2h2v2h-2v-2h-2v2h-2v-2h2v-2h-2V9Z"/></symbol>
       <symbol id="i-share" viewBox="0 0 24 24"><path d="M13 4h7v7h-2V8h-2V7h-3V4ZM4 10h6v2H7v5h5v-2h2v4H4V10Zm11 3 5 5-5 5v-3h-3v-4h3v-3Z"/></symbol>
       <symbol id="i-film" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M3 4h18v16H3V4Zm2 2v2h2V6H5Zm4 0v2h2V6H9Zm4 0v2h2V6h-2Zm4 0v2h2V6h-2ZM5 10v2h2v-2H5Zm4 0v2h2v-2H9Zm4 0v2h2v-2h-2Zm4 0v2h2v-2h-2ZM5 14v2h2v-2H5Zm4 0v2h2v-2H9Zm4 0v2h2v-2h-2Zm4 0v2h2v-2h-2Z"/></symbol>
@@ -616,7 +617,7 @@
             <div class="cinema-meta">
               <span><i class="meta-dot"></i><b id="cinemaShotCount">0</b> 个镜头</span>
               <span><i class="meta-dot"></i>约 <b id="cinemaRuntime">0</b> 分钟</span>
-              <span><i class="meta-dot"></i>可开启配乐</span>
+              <span><i class="meta-dot"></i>可换自己的配乐</span>
             </div>
           </div>
           <div class="cinema-art">
@@ -721,6 +722,7 @@
           <p class="footer-privacy"><svg class="icon"><use href="#i-lock"></use></svg> 所有照片仅保存在你的浏览器本地，不会上传云端。</p>
           <div class="footer-tools">
             <button type="button" class="footer-tool" id="manageBtn"><svg class="icon"><use href="#i-lock"></use></svg><span>回忆管理 · 备份</span></button>
+            <button type="button" class="footer-tool" id="bgmBtn"><svg class="icon"><use href="#i-music"></use></svg><span>放映配乐</span></button>
             <button type="button" class="footer-tool" id="footerPosterBtn"><svg class="icon"><use href="#i-wand"></use></svg><span>年度海报</span></button>
             <button type="button" class="footer-tool" id="toTopBtn"><svg class="icon"><use href="#i-arrow-up"></use></svg><span>回到顶部</span></button>
           </div>
@@ -898,6 +900,7 @@
           </div>
           <div class="cinema-control-right">
             <button type="button" class="cinema-sound-btn" id="cinemaSoundBtn" aria-pressed="false"><svg class="icon"><use href="#i-volume-off"></use></svg><span>配乐</span></button>
+            <button type="button" class="cinema-sound-btn cinema-bgm-btn" id="cinemaBgmBtn" aria-label="打开配乐歌单"><svg class="icon"><use href="#i-music"></use></svg><span>歌单</span></button>
           </div>
         </div>
       </footer>
@@ -971,6 +974,49 @@
     </div>
   </dialog>
 
+  <!-- ============ BGM DIALOG ============ -->
+  <dialog class="modal bgm-dialog" id="bgmDialog" aria-labelledby="bgmHeading">
+    <div class="bgm-shell">
+      <header class="modal-head">
+        <div>
+          <div class="modal-eyebrow">YOUR SOUNDTRACK</div>
+          <h2 id="bgmHeading">放映配乐</h2>
+        </div>
+        <button type="button" class="round-close" id="bgmClose" aria-label="关闭配乐设置"><svg class="icon"><use href="#i-close"></use></svg></button>
+      </header>
+      <div class="bgm-body">
+        <p class="bgm-lead">给这一年的放映配一首自己的歌。可以保留内置音乐盒，也可以从手机 / 电脑里选几首本地音乐，组成只属于你的 BGM 歌单。</p>
+        <div class="bgm-source" role="group" aria-label="配乐来源">
+          <button type="button" class="bgm-source-btn" data-bgm-source="musicbox" aria-pressed="true">
+            <svg class="icon"><use href="#i-sparkle"></use></svg>
+            <span><b>内置音乐盒</b><small>轻巧的 WebAudio 小旋律，不需要选歌</small></span>
+          </button>
+          <button type="button" class="bgm-source-btn" data-bgm-source="local" aria-pressed="false">
+            <svg class="icon"><use href="#i-music"></use></svg>
+            <span><b>我的本地歌单</b><small>从设备选 mp3 / m4a / wav / ogg，本地播放</small></span>
+          </button>
+        </div>
+        <div class="bgm-playlist">
+          <div class="bgm-list-head">
+            <h3>我的歌单 <span id="bgmCount">0 / 6</span></h3>
+            <button type="button" class="btn btn-plain btn-sm" id="bgmAddBtn"><svg class="icon"><use href="#i-plus"></use></svg><span>选择音乐文件</span></button>
+            <input type="file" id="bgmInput" accept="audio/mpeg,audio/mp4,audio/aac,audio/wav,audio/ogg,audio/flac,audio/webm,.mp3,.m4a,.aac,.wav,.ogg,.oga,.flac,.opus,.webm" multiple hidden>
+          </div>
+          <ul class="bgm-list" id="bgmList"></ul>
+          <p class="bgm-empty" id="bgmEmpty">歌单还空着。选几首你喜欢的歌，让放映厅放给自己看。</p>
+        </div>
+        <div class="bgm-controls">
+          <button type="button" class="btn btn-primary btn-sm" id="bgmPreviewBtn"><svg class="icon"><use href="#i-play"></use></svg><span>试听当前</span></button>
+          <label class="bgm-volume" for="bgmVolume">音量
+            <input type="range" id="bgmVolume" min="0" max="100" step="1" value="55">
+            <span id="bgmVolumeLabel">55%</span>
+          </label>
+        </div>
+        <p class="bgm-note"><svg class="icon"><use href="#i-lock"></use></svg> 歌单只保存在这台设备的浏览器里，不会上传；不随照片备份 JSON 导出，清理缓存或换设备后需重新选择。无需登录任何音乐 App。</p>
+      </div>
+    </div>
+  </dialog>
+
   <!-- ============ CONFIRM DIALOG ============ -->
   <dialog class="modal confirm-dialog" id="confirmDialog" aria-labelledby="confirmTitle">
     <div class="confirm-shell">
@@ -993,6 +1039,7 @@
   <noscript>
     <div class="noscript-note">请开启 JavaScript 后再来翻开这本回忆册，照片与互动都需要它的帮助。</div>
   </noscript>
+  <audio id="bgmAudio" preload="metadata" hidden></audio>
 
   <script src="app.js"></script>
 </body>

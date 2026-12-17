@@ -1698,3 +1698,77 @@ dialog.cinema-dialog::backdrop { background: #0B1025; }
   .empty-tips { gap: 4px 9px; font-size: 9.5px; }
   .empty-tips b { font-size: 14px; }
 }
+
+/* ==========================================================================
+   LOCAL BGM PLAYLIST DIALOG
+   ========================================================================== */
+.cinema-control-right { display: flex; align-items: center; gap: 6px; }
+dialog.bgm-dialog { width: min(640px, calc(100vw - 32px)) !important; }
+.bgm-shell {
+  display: flex; flex-direction: column; max-height: 92vh; overflow: hidden;
+  background: var(--cream); border: 3px solid var(--ink); border-radius: 23px;
+  box-shadow: 11px 11px 0 rgba(8, 12, 28, .55);
+}
+.bgm-body { padding: 16px 26px 22px; overflow-y: auto; }
+.bgm-lead { margin: 0 0 14px; font-weight: 500; font-size: 12.5px; line-height: 1.85; color: var(--ink-soft); }
+.bgm-source { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.bgm-source-btn {
+  display: flex; align-items: flex-start; gap: 9px; text-align: left; padding: 11px 12px;
+  border: 2px solid rgba(42, 36, 59, .22); border-radius: 12px; background: #FFFBF2; color: var(--ink);
+  cursor: pointer; font: inherit; transition: transform .16s, border-color .16s, background-color .16s, box-shadow .16s;
+}
+.bgm-source-btn .icon { width: 20px; height: 20px; flex: none; margin-top: 1px; }
+.bgm-source-btn > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bgm-source-btn b { font-family: var(--font-display); font-weight: 800; font-size: 14px; line-height: 1.35; }
+.bgm-source-btn small { font-size: 10.5px; line-height: 1.5; color: var(--ink-soft); font-weight: 500; }
+.bgm-source-btn:hover { border-color: var(--ink); background: #FFF6E0; transform: translateY(-1px); }
+.bgm-source-btn[aria-pressed="true"] { background: var(--yellow-soft, #FFF0BE); border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.bgm-playlist {
+  border: 2px dashed rgba(42, 36, 59, .22); border-radius: 14px; padding: 12px 12px 10px;
+  background: rgba(255, 251, 241, .75); margin-bottom: 14px;
+}
+.bgm-list-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.bgm-list-head h3 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 15px; line-height: 1.3; display: flex; align-items: center; gap: 7px; }
+.bgm-list-head h3 span { font-family: var(--font-pixel); font-size: 13px; font-weight: 400; color: var(--ink-soft); letter-spacing: .06em; }
+.bgm-list-head .btn { box-shadow: 2px 2px 0 var(--ink); }
+.bgm-list { list-style: none; display: flex; flex-direction: column; gap: 7px; margin: 0; padding: 0; }
+.bgm-track { display: flex; align-items: stretch; gap: 6px; }
+.bgm-track-pick {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; text-align: left; padding: 8px 10px;
+  border: 2px solid rgba(42, 36, 59, .15); background: #FFFDF8; border-radius: 10px; cursor: pointer;
+  color: var(--ink); font: inherit; transition: border-color .16s, background-color .16s, box-shadow .16s;
+}
+.bgm-track-pick:hover { border-color: var(--ink); background: #FFF8E9; }
+.bgm-track.is-active .bgm-track-pick { border-color: var(--ink); background: var(--yellow-soft, #FFF0BE); box-shadow: 2px 2px 0 var(--ink); }
+.bgm-track-num { font-family: var(--font-pixel); font-weight: 400; font-size: 17px; line-height: 1; color: var(--coral-deep, #E55B4A); flex: none; }
+.bgm-track-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.bgm-track-name { font-weight: 700; font-size: 12px; line-height: 1.45; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bgm-track-info small { font-weight: 500; font-size: 9.5px; letter-spacing: .03em; color: var(--ink-soft); line-height: 1.4; }
+.bgm-track-flag { flex: none; font-family: var(--font-pixel); font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); }
+.bgm-track.is-active .bgm-track-flag { color: var(--ink); }
+.bgm-track-del {
+  flex: none; width: 34px; border: 2px solid rgba(42, 36, 59, .15); border-radius: 10px; background: #FFFDF8;
+  color: var(--ink-soft); display: grid; place-items: center; cursor: pointer; transition: border-color .16s, color .16s, background-color .16s;
+}
+.bgm-track-del:hover { border-color: #E55B4A; color: #E55B4A; background: #FFF0EB; }
+.bgm-track-del .icon { width: 15px; height: 15px; }
+.bgm-empty { margin: 8px 4px 5px; text-align: center; font-size: 11.5px; line-height: 1.8; color: var(--ink-soft); font-weight: 500; }
+.bgm-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; margin-bottom: 12px; }
+.bgm-controls .btn { box-shadow: 2px 2px 0 var(--ink); }
+.bgm-volume { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 11.5px; color: var(--ink-soft); flex: 1; min-width: 190px; }
+.bgm-volume input[type="range"] { flex: 1; min-width: 80px; accent-color: #FF7563; height: 22px; cursor: pointer; }
+.bgm-volume #bgmVolumeLabel { font-family: var(--font-pixel); font-weight: 400; font-size: 15px; line-height: 1; color: var(--ink); min-width: 36px; text-align: right; letter-spacing: .03em; }
+.bgm-note { display: flex; align-items: flex-start; gap: 5px; margin: 0; font-weight: 500; font-size: 10.5px; line-height: 1.7; color: var(--ink-soft); }
+.bgm-note .icon { width: 12px; height: 12px; flex: none; margin-top: 3px; }
+
+@media (max-width: 560px) {
+  dialog.bgm-dialog { width: calc(100vw - 20px) !important; }
+  .bgm-body { padding: 14px 14px 18px; }
+  .bgm-source { grid-template-columns: 1fr; gap: 8px; }
+  .bgm-source-btn { padding: 9px 10px; }
+  .bgm-list-head { align-items: flex-start; flex-wrap: wrap; }
+  .bgm-track-flag { display: none; }
+  .bgm-track-pick { padding: 8px; gap: 7px; }
+  .bgm-controls { gap: 10px; }
+  .bgm-volume { min-width: 100%; }
+}
