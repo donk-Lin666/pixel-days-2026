@@ -1,4 +1,4 @@
-/* 像素日子 · 局域网手机访问小服务器（无第三方依赖） */
+/* HALCYON · 局域网手机访问小服务器（无第三方依赖） */
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -8,6 +8,7 @@ const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.ttf': 'font/ttf', '.md': 'text/markdown; charset=utf-8',
+  '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg',
   '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8'
 };
 function lanAddresses() {
@@ -58,7 +59,7 @@ function start(port, tries) {
   server.listen(port, '0.0.0.0', () => {
     const ips = lanAddresses();
     console.log('');
-    console.log('  ✦ 像素日子 · 手机访问服务器已启动');
+    console.log('  ✦ HALCYON · 2026 YEARBOOK · 手机访问服务器已启动');
     console.log('  ────────────────────────────────────────');
     console.log('  电脑本机:  http://localhost:' + port);
     if (ips.length) {

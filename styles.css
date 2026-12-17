@@ -1,5 +1,5 @@
 /* ==========================================================================
-   像素日子 PIXEL DAYS · 2026 年度回忆
+   HALCYON · 2026 YEARBOOK
    A pixel-cartoon yearbook — handcrafted CSS
    ========================================================================== */
 
@@ -157,8 +157,8 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .brand-mark { display: block; width: 47px; height: 47px; flex: none; transform: rotate(-3deg); }
 .brand-mark svg { display: block; width: 100%; height: 100%; }
 .brand-type { display: flex; flex-direction: column; line-height: 1; }
-.brand-type strong { font-family: var(--font-display); font-weight: 900; font-size: 23px; letter-spacing: .04em; color: var(--ink); }
-.brand-type small { font-family: var(--font-pixel); font-size: 15px; line-height: 1; letter-spacing: .2em; color: var(--ink-soft); margin-top: 4px; }
+.brand-type strong { font-family: "Barlow Condensed", var(--font-display); font-weight: 800; font-size: 30px; line-height: .9; letter-spacing: .11em; color: var(--ink); }
+.brand-type small { font-family: var(--font-pixel); font-size: 15px; line-height: 1; letter-spacing: .16em; color: var(--ink-soft); margin-top: 4px; }
 .main-nav {
   display: flex; align-items: center; gap: 2px; margin-inline: auto;
   padding: 3px; border-radius: 999px; background: rgba(42, 36, 59, .055);
@@ -838,8 +838,8 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .footer-meta-card { border: 2px solid rgba(255, 244, 216, .18); background: rgba(255, 244, 216, .06); border-radius: 14px; padding: 15px 17px 14px; }
 .footer-brand-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
 .brand-mark-sm { width: 38px; height: 38px; transform: rotate(-3deg); }
-.footer-brand-row strong { display: block; font-family: var(--font-display); font-weight: 800; font-size: 17px; line-height: 1.2; color: var(--cream); letter-spacing: .04em; }
-.footer-brand-row small { display: block; font-family: var(--font-pixel); font-size: 13px; letter-spacing: .14em; color: rgba(255, 244, 216, .5); line-height: 1; margin-top: 3px; }
+.footer-brand-row strong { display: block; font-family: "Barlow Condensed", var(--font-display); font-weight: 800; font-size: 23px; line-height: 1.05; color: var(--cream); letter-spacing: .12em; }
+.footer-brand-row small { display: block; font-family: var(--font-pixel); font-size: 13px; letter-spacing: .09em; color: rgba(255, 244, 216, .5); line-height: 1; margin-top: 3px; }
 .footer-privacy { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 11px; font-weight: 500; font-size: 11.5px; line-height: 1.7; color: rgba(255, 244, 216, .58); }
 .footer-privacy .icon { width: 13px; height: 13px; color: var(--mint); margin-top: 3px; }
 .footer-tools { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1297,8 +1297,8 @@ dialog.cinema-dialog::backdrop { background: #0B1025; }
   .site-header { width: calc(100% - 24px); top: 8px; margin-top: 9px; }
   .header-inner { padding: 7px 9px 7px 11px; gap: 8px; border-radius: 16px; box-shadow: 0 4px 0 var(--ink); }
   .brand-mark { width: 40px; height: 40px; }
-  .brand-type strong { font-size: 20px; }
-  .brand-type small { font-size: 12px; margin-top: 3px; }
+  .brand-type strong { font-size: 25px; }
+  .brand-type small { font-size: 12px; letter-spacing: .13em; margin-top: 3px; }
   .sound-btn { padding: 7px; }
   .sound-btn .sound-label { display: none; }
   .header-actions { gap: 4px; }
@@ -1579,8 +1579,8 @@ dialog.cinema-dialog::backdrop { background: #0B1025; }
 
 @media (max-width: 400px) {
   .site-header { width: calc(100% - 16px); }
-  .brand-type strong { font-size: 18px; }
-  .brand-type small { letter-spacing: .14em; }
+  .brand-type strong { font-size: 22px; }
+  .brand-type small { letter-spacing: .1em; }
   .brand-mark { width: 36px; height: 36px; }
   .header-actions .btn-sm { padding: 8px 7px; font-size: 11px; gap: 4px; }
   .header-actions .btn-sm .icon { width: 13px; height: 13px; }

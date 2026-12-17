@@ -1,6 +1,6 @@
 /* ==========================================================================
-   像素日子 PIXEL DAYS · 2026 年度回忆
-   All photos stay in this browser. No network requests, no tracking.
+   HALCYON · 2026 YEARBOOK
+   All photos stay in this browser. No tracking. Default BGM streams from this site.
    ========================================================================== */
 (() => {
   'use strict';
@@ -317,7 +317,7 @@
       await writeSaved();
       return true;
     } catch (err) {
-      console.warn('[pixel-days] persist failed', err);
+      console.warn('[halcyon] persist failed', err);
       showToast('保存失败：浏览器本地空间可能不足，请先导出备份并清理一些旧照片', '!', 5400);
       return false;
     }
@@ -450,6 +450,7 @@
     url: '',
     loadedId: null,
     loadedKind: null,
+    loading: false,
     context: null, // 'cinema' | 'preview' | null
 
     ensureAudio() {
@@ -461,17 +462,21 @@
       a.addEventListener('error', () => {
         if (!a.getAttribute('src')) return;
         if (!this.loadedId) return;
+        const hadContext = !!this.context;
         const wasDefault = this.loadedKind === 'default';
         this.loadedId = null;
         this.loadedKind = null;
+        this.loading = false;
         this.pause();
         renderBgmUI();
-        showToast(
-          wasDefault
-            ? '默认 BGM 加载失败：请检查网络，或换用内置音乐盒 / 我的本地歌单'
-            : '这首音乐浏览器播放不了，换一首 MP3 / M4A / WAV 试试',
-          '!', 5200
-        );
+        if (hadContext) {
+          showToast(
+            wasDefault
+              ? '默认 BGM 加载失败：请检查网络，或换用内置音乐盒 / 我的本地歌单'
+              : '这首音乐浏览器播放不了，换一首 MP3 / M4A / WAV 试试',
+            '!', 5200
+          );
+        }
       });
       this.audio = a;
       return a;
@@ -487,6 +492,32 @@
       if (this.url) {
         try { URL.revokeObjectURL(this.url); } catch (err) { /* ignore */ }
         this.url = '';
+      }
+    },
+
+    // Warm up the selected default track so pressing play starts almost instantly.
+    // Never starts playback by itself and stays silent if the network is unavailable.
+    prepare() {
+      if (bgm.source !== 'default' || this.context) return;
+      const track = defaultBgmTrack();
+      if (!track) return;
+      const a = this.ensureAudio();
+      if (!a) return;
+      const key = 'default:' + track.id;
+      if (this.loadedId === key && a.getAttribute('src')) return;
+      this.revokeUrl();
+      try {
+        a.preload = 'auto';
+        a.src = track.src || (DEFAULT_BGM_BASE + track.file);
+        a.loop = true;
+        a.volume = clamp(Number(bgm.volume) || 0.55, 0, 1);
+        a.load();
+        this.loadedId = key;
+        this.loadedKind = 'default';
+        this.loading = false;
+      } catch (err) {
+        this.loadedId = null;
+        this.loadedKind = null;
       }
     },
 
@@ -506,6 +537,7 @@
       if (this.loadedId !== key || !a.getAttribute('src')) {
         this.revokeUrl();
         try {
+          a.preload = 'auto';
           if (isDefault) {
             a.src = typeof track.src === 'string' ? track.src : (DEFAULT_BGM_BASE + track.file);
             a.load();
@@ -526,11 +558,15 @@
       a.loop = bgm.source === 'local' ? bgm.tracks.length <= 1 : true;
       a.volume = clamp(Number(bgm.volume) || 0.55, 0, 1);
       this.context = context;
+      this.loading = true;
+      renderBgmUI();
       try {
         await a.play();
       } catch (err) {
         this.context = null;
         if (context === 'cinema') showToast('浏览器没有自动开始播放，再点一次「配乐」或「歌单」就可以啦', '♪', 4600);
+      } finally {
+        this.loading = false;
       }
       renderBgmUI();
       syncSoundUI();
@@ -538,6 +574,7 @@
     },
 
     pause() {
+      this.loading = false;
       if (this.audio && !this.audio.paused) {
         try { this.audio.pause(); } catch (err) { /* ignore */ }
       }
@@ -568,6 +605,7 @@
       }
       this.loadedId = null;
       this.loadedKind = null;
+      this.loading = false;
       this.context = null;
       if (hadContext) renderBgmUI();
     },
@@ -680,7 +718,7 @@
       });
       return true;
     } catch (err) {
-      console.warn('[pixel-days] bgm save failed', err);
+      console.warn('[halcyon] bgm save failed', err);
       showToast('配乐没能保存：浏览器本地空间可能不足，可以少选几首或降低文件大小', '!', 5200);
       return false;
     }
@@ -701,7 +739,7 @@
       defaultList.innerHTML = DEFAULT_BGM_TRACKS.map((t, i) => {
         const active = t.id === bgm.defaultId;
         return `<li class="bgm-track${active ? ' is-active' : ''}" data-bgm-default-id="${esc(t.id)}">`
-          + `<button type="button" class="bgm-track-pick" data-bgm-default-pick="${esc(t.id)}" aria-pressed="${active}"><span class="bgm-track-num">${pad2(i + 1)}</span><span class="bgm-track-info"><b class="bgm-track-name">${esc(t.name)}</b><small>${formatBgmDuration(t.duration)} · 原创配乐</small></span><span class="bgm-track-flag" aria-hidden="true">${active ? '✦ 当前' : '选这首'}</span></button></li>`;
+          + `<button type="button" class="bgm-track-pick" data-bgm-default-pick="${esc(t.id)}" aria-pressed="${active}"><span class="bgm-track-num">${pad2(i + 1)}</span><span class="bgm-track-info"><b class="bgm-track-name">${esc(t.name)}</b><small>${formatBgmDuration(t.duration)}</small></span><span class="bgm-track-flag" aria-hidden="true">${active ? '✦ 当前' : '选这首'}</span></button></li>`;
       }).join('');
     }
     const defaultCount = $('#bgmDefaultCount');
@@ -737,10 +775,11 @@
       const hasCurrent = isDefault ? !!defaultBgmTrack() : (isLocal && has);
       preview.disabled = !hasCurrent || cinemaOpen || isMusicbox;
       preview.setAttribute('aria-pressed', String(isPreview));
+      preview.setAttribute('aria-busy', String(!!Bgm.loading));
       const use = preview.querySelector('use');
       if (use) use.setAttribute('href', isPreview ? '#i-pause' : '#i-play');
       const label = preview.querySelector('span');
-      if (label) label.textContent = cinemaOpen ? '放映中' : (isMusicbox ? '音乐盒模式' : (isPreview ? '暂停试听' : '试听当前'));
+      if (label) label.textContent = cinemaOpen ? '放映中' : (isMusicbox ? '音乐盒模式' : (Bgm.loading ? '加载中…' : (isPreview ? '暂停试听' : '试听当前')));
     }
     const vol = $('#bgmVolume');
     if (vol) {
@@ -753,6 +792,7 @@
   }
 
   function openBgmDialog() {
+    Bgm.prepare();
     renderBgmUI();
     openModal($('#bgmDialog'));
   }
@@ -792,6 +832,7 @@
     const saved = await saveBgmState();
     if (!saved) { bgm.source = prevSource; renderBgmUI(); return; }
     if (source !== 'musicbox' && !state.sound) setSoundEnabled(true, { silent: true });
+    if (source === 'default') Bgm.prepare();
     restartCinemaMusic();
     renderBgmUI();
     showToast(source === 'local' ? '放映配乐已切换到你的本地歌单' : (source === 'default' ? '放映配乐已切换到默认 BGM' : '放映配乐已切换回内置音乐盒'), '♪', 2600);
@@ -847,7 +888,7 @@
     }
     Bgm.unload();
     if (!state.sound) setSoundEnabled(true, { silent: true });
-    if (wasPreview) Bgm.play('preview');
+    if (wasPreview || !$('#cinemaDialog')?.open) Bgm.play('preview');
     else restartCinemaMusic();
     renderBgmUI();
     if (skipped.length) {
@@ -869,7 +910,7 @@
     const saved = await saveBgmState();
     if (!saved) { bgm.source = before.source; bgm.activeId = before.activeId; renderBgmUI(); return; }
     if (!state.sound) setSoundEnabled(true, { silent: true });
-    if (wasPreview) Bgm.play('preview');
+    if (wasPreview || !$('#cinemaDialog')?.open) Bgm.play('preview');
     else restartCinemaMusic();
     renderBgmUI();
     if (prevSource !== 'local') showToast('已切到「我的本地歌单」：' + bgmTrackById(id).name, '♪', 3000);
@@ -880,19 +921,21 @@
     if (!target) return;
     if (bgm.source === 'default' && bgm.defaultId === id) {
       if (!state.sound) setSoundEnabled(true, { silent: true });
+      if (Bgm.context !== 'preview' && Bgm.context !== 'cinema') Bgm.play('preview');
       renderBgmUI();
       return;
     }
     const before = { source: bgm.source, defaultId: bgm.defaultId };
     const wasPreview = Bgm.context === 'preview';
+    const cinemaOpen = !!$('#cinemaDialog')?.open;
     Bgm.unload();
     bgm.source = 'default';
     bgm.defaultId = id;
     const saved = await saveBgmState();
     if (!saved) { bgm.source = before.source; bgm.defaultId = before.defaultId; renderBgmUI(); return; }
     if (!state.sound) setSoundEnabled(true, { silent: true });
-    if (wasPreview) Bgm.play('preview');
-    else restartCinemaMusic();
+    if (wasPreview || !cinemaOpen) Bgm.play('preview');
+    else { restartCinemaMusic(); if (!cinema.playing) Bgm.prepare(); }
     renderBgmUI();
     if (before.source !== 'default') showToast('已切到默认 BGM：' + target.name, '♪', 2800);
   }
@@ -920,8 +963,9 @@
   }
 
   async function loadInitialBgmTracks() {
-    // Call after boot only; kept separate from loadBgmState for clarity.
+    // Warm the selected default track in the background so playback feels instant.
     Bgm.ensureAudio();
+    if (bgm.source === 'default') Bgm.prepare();
     renderBgmUI();
   }
 
@@ -1315,7 +1359,7 @@
       <span class="card-tape" aria-hidden="true"></span>
       <span class="note-mark" aria-hidden="true">“</span>
       <p>所谓回忆，<br>就是把普通的日子，<br>反复想念。</p>
-      <div class="note-foot"><span>— 像素日子编辑部</span><span class="note-doodle" aria-hidden="true">✿</span></div>
+      <div class="note-foot"><span>— HALCYON EDITORIAL</span><span class="note-doodle" aria-hidden="true">✿</span></div>
     </aside>`;
 
   const ADD_TILE_TEMPLATE = `
@@ -2665,7 +2709,7 @@
       ctx.letterSpacing = '0px';
       ctx.fillStyle = 'rgba(255,244,216,.55)';
       ctx.font = `400 ${small ? 21 : 15}px ${C.pixel}`;
-      ctx.fillText('VOL. 01 · PIXEL DAYS', slot.w / 2, small ? 290 : 216);
+      ctx.fillText('VOL. 01 · HALCYON', slot.w / 2, small ? 290 : 216);
       ctx.fillStyle = C.coral;
       ctx.font = `400 ${small ? 18 : 13}px ${C.hand}`;
       ctx.fillText('把普通日子，过成限量版。', slot.w / 2, small ? 334 : 246);
@@ -2766,7 +2810,7 @@
       ctx.fillText('反复想念。', 32, 172);
       ctx.fillStyle = C.inkSoft;
       ctx.font = `700 11px ${C.ui}`;
-      ctx.fillText('— 像素日子编辑部', 32, slot.h - 28);
+      ctx.fillText('— HALCYON EDITORIAL', 32, slot.h - 28);
       posterStar(ctx, slot.w - 44, slot.h - 48, 17, C.coral, 0.35);
       posterStar(ctx, slot.w - 67, slot.h - 26, 8, C.ink, 0);
     }
@@ -2858,12 +2902,14 @@
     ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'left';
     ctx.fillStyle = C.ink;
-    ctx.font = `900 32px ${C.display}`;
-    ctx.fillText('像素日子', 123, 87);
+    ctx.font = `800 40px "Barlow Condensed", ${C.display}`;
+    ctx.letterSpacing = '2px';
+    ctx.fillText('HALCYON', 123, 89);
+    ctx.letterSpacing = '0px';
     ctx.fillStyle = C.inkSoft;
     ctx.font = `400 22px ${C.pixel}`;
     ctx.letterSpacing = '2px';
-    ctx.fillText('PIXEL DAYS', 124, 111);
+    ctx.fillText('YEARBOOK 2026', 124, 112);
     ctx.letterSpacing = '0px';
     ctx.textAlign = 'right';
     ctx.fillStyle = C.ink;
@@ -3044,7 +3090,7 @@
     ctx.fillStyle = C.inkSoft;
     ctx.font = `400 19px ${C.pixel}`;
     ctx.letterSpacing = '1.3px';
-    ctx.fillText('PIXEL DAYS © 2026 · MADE OF LITTLE MOMENTS', 64, 1288);
+    ctx.fillText('HALCYON © 2026 · MADE OF LITTLE MOMENTS', 64, 1288);
     ctx.letterSpacing = '0px';
     posterBarcode(ctx, 878, 1268, 138, 23, 2026 + variant * 7);
     ctx.textAlign = 'right';
@@ -3101,7 +3147,7 @@
       if (download) download.disabled = false;
       if (refresh) refresh.disabled = false;
     } catch (err) {
-      console.warn('[pixel-days] poster failed', err);
+      console.warn('[halcyon] poster failed', err);
       if (run !== posterState.runId) return;
       posterState.busy = false;
       if (loading) loading.innerHTML = '<span>海报生成出了点小状况，请点「换一个排版」或者关闭后再试一次。</span>';
@@ -3175,7 +3221,7 @@
         return;
       }
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
-      downloadBlob(blob, `像素日子-${YEAR}-回忆备份.json`);
+      downloadBlob(blob, `HALCYON-${YEAR}-回忆备份.json`);
       showToast('备份文件已导出，记得收好这份小小心意', '✦');
     } catch (err) {
       console.warn(err);
@@ -3200,7 +3246,7 @@
     }
     const rawCards = parsed && Array.isArray(parsed.cards) ? parsed.cards : (Array.isArray(parsed) ? parsed : null);
     if (!rawCards) {
-      showToast('这不是像素日子的回忆备份文件', '!');
+      showToast('这不是 HALCYON 的回忆备份文件', '!');
       $('#backupInput').value = '';
       return;
     }
@@ -3452,7 +3498,7 @@
     $('#posterClose')?.addEventListener('click', () => closeModal(posterDialog));
     $('#posterDownload')?.addEventListener('click', () => {
       if (!posterState.dataUrl) return;
-      downloadDataUrl(posterState.dataUrl, `像素日子-${YEAR}年度回忆.png`);
+      downloadDataUrl(posterState.dataUrl, `HALCYON-${YEAR}-Yearbook.png`);
       Sound.chime();
       showToast('年度海报已保存，去下载文件夹看看吧', '✦');
     });

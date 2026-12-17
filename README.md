@@ -1,14 +1,16 @@
-# 像素日子 · PIXEL DAYS
+# HALCYON · 2026 YEARBOOK
 
-**一本可以自己添加照片的像素卡通年度回忆册。**
+**一本可以自己添加照片的像素风年度回忆册。**
 
 > 把这一年，好好收藏。
 
 **🌐 在线访问（GitHub Pages）：<https://donk-lin666.github.io/pixel-days-2026/>**
 
-![像素日子首屏](previews/desktop-hero.png)
+![HALCYON 首屏](previews/desktop-hero.png)
 
 这是一个纯前端、在你的浏览器本地运行的年度回忆网页。正式版打开时是一本**空白的回忆册**——没有预设的示例照片，第一张照片由你放进来。之后它会慢慢长成一本只属于你的小书：可以不断添照片的回忆墙、年度小结、全屏放映厅（内置 13 首默认 BGM，也可保留音乐盒或换自己的本地 BGM 歌单）、可保存的年度海报，以及备份与恢复。照片与你的自选本地配乐只保存在浏览器里，不会上传到任何地方。
+
+> 品牌已更名为 **HALCYON**；GitHub 仓库名与在线地址继续保留 `pixel-days-2026`，这样之前发出去的链接和浏览器里已有的照片数据都不会失效。
 
 > 正式版已移除早期调试用的全部示例照片与示例数据；旧调试版里添加过的照片会被保留，示例会自动剔除。
 
@@ -50,7 +52,9 @@
 
 **但“登录自己的音乐软件、直接播放里面歌单”做不到**：QQ 音乐 / 网易云音乐 / Apple Music 等没有对第三方网页开放“登录并完整播放用户歌单”的能力，涉及版权与 DRM；官方嵌入播放器也多为单曲 / 需会员，且无法可靠跟随幻灯片自动播放、在手机上还常跳转 App。所以这个纯静态网站不提供音乐 App 登录，也不会去抓取或绕过接口。
 
-> 默认 BGM 随网站一起发布（`assets/bgm/`，约 79MB）。**自定义歌单**只保存在当前浏览器里，**不随照片备份 JSON 导出**；换设备或清理浏览器数据后需要重新选择音频文件。手机单文件版的默认 BGM 会从在线地址加载，需要联网；离线时可用内置音乐盒或本地歌单。
+> 默认 BGM 随网站一起发布（`assets/bgm/`，96kbps AAC · faststart，整组约 30MB）。**自定义歌单**只保存在当前浏览器里，**不随照片备份 JSON 导出**；换设备或清理浏览器数据后需要重新选择音频文件。手机单文件版的默认 BGM 会从在线地址加载，需要联网；离线时可用内置音乐盒或本地歌单。
+
+> **为什么现在播放更快？** 13 首默认曲目已从 258kbps 重新编码为 96kbps AAC（整体 79MB → 约 30MB），并保持 `moov` 在文件头部；页面加载后会预加载当前选中的曲目，点选曲目会立即自动试听，播放按钮也会显示「加载中…」直到出声。原始 258kbps 文件完整保留在本地 `bgm/` 目录（不随网站发布、也不在离线 zip 中）。
 
 ### 在手机上打开
 
@@ -60,9 +64,9 @@
 
 #### 方式 A：发一个单文件到手机（安卓最省事）
 
-把 [`pixel-days-mobile.html`](pixel-days-mobile.html)（约 2MB，样式、脚本、字体全部内嵌在这一个文件里）发到手机（微信 / QQ / 隔空投送 / 数据线 / 网盘都行）。
+把 [`halcyon-mobile.html`](halcyon-mobile.html)（约 2MB，样式、脚本、字体全部内嵌在这一个文件里）发到手机（微信 / QQ / 隔空投送 / 数据线 / 网盘都行）。
 
-> 默认 BGM 的 13 首音频（约 79MB）没有内嵌进单文件，打开时会从 GitHub Pages 在线加载，需要联网；内置音乐盒与「我的本地歌单」可离线使用。要完全离线听默认 BGM，请使用完整文件夹 / 在线版。
+> 默认 BGM 的 13 首音频（约 30MB）没有内嵌进单文件，打开时会从 GitHub Pages 在线加载，需要联网；内置音乐盒与「我的本地歌单」可离线使用。要完全离线听默认 BGM，请使用完整文件夹 / 在线版。
 
 - **安卓**：文件保存到手机后，用 Chrome 或系统浏览器打开这个 HTML 即可完整使用；也可以先保存到「文件」再用 Chrome 打开。
 - **iPhone**：iOS 对直接打开本地 HTML 比较严格，直接从「文件」里点开可能只显示预览；建议用支持本地 HTML 的浏览器 / 文件 App，或者用下面的方式 B。
@@ -188,13 +192,14 @@
 ├─ index.html              页面结构与全部像素图标 / 弹窗
 ├─ styles.css              整套视觉、动画与响应式（字体已内嵌，离线可用）
 ├─ app.js                  交互、存储、筛选、编辑器、放映、海报 Canvas、备份
-├─ pixel-days-mobile.html  手机单文件版（样式/脚本/字体内嵌；默认 BGM 在线加载）
+├─ halcyon-mobile.html     手机单文件版（样式/脚本/字体内嵌；默认 BGM 在线加载）
 ├─ 手机访问.bat            双击启动局域网手机访问（Windows）
 ├─ serve-mobile.js         零依赖局域网小服务器（Node.js）
 ├─ .nojekyll               GitHub Pages 静态站点标记
 ├─ assets/
-│  ├─ bgm/                 13 首默认 BGM 原创音频（m4a，约 79MB）
+│  ├─ bgm/                 13 首默认 BGM（96kbps AAC，约 30MB）
 │  └─ fonts/               内嵌使用的 OFL 字体源文件
+├─ bgm/                    原始 258kbps 音频（本地保留，不随网站 / zip 发布）
 ├─ previews/               正式版空册状态的桌面 / 手机预览图
 ├─ README.md
 └─ FONTS-NOTICE.md         字体来源与授权说明
@@ -207,7 +212,7 @@
 - **调整配色**：`styles.css` 顶部 `:root` 的 CSS 变量和 `app.js` / 海报代码里的 `MOODS`、`POSTER`、`TAPE_STYLES`。
 - **换字体**：`styles.css` 顶部是内嵌的 `@font-face`；直接改字体文件或 data URL 即可。
 - **改空相框 / 空册引导**：`index.html` 的 `.hero-photo` 与 `#emptyWall`；空相框的三组图标、文字与配色在 `app.js` 的 `HERO_PLACEHOLDERS` 和 `styles.css` 的 `.hp-placeholder`。
-- **修改后同步手机单文件版**：重新把 `styles.css`、`app.js` 内联进 `index.html` 生成 `pixel-days-mobile.html`（正式版不再依赖 `demo-data.js`）。
+- **修改后同步手机单文件版**：重新把 `styles.css`、`app.js` 内联进 `index.html` 生成 `halcyon-mobile.html`（正式版不再依赖 `demo-data.js`），并把 `DEFAULT_BGM_BASE` 改写为在线地址。
 - **增删默认 BGM**：把音频放进 `assets/bgm/`，在 `app.js` 顶部的 `DEFAULT_BGM_TRACKS` 里按 `{ id, name, file, duration }` 添加条目（`duration` 为秒），同时更新 `index.html` 里「13 首」的说明文案与 README 曲目列表。默认 BGM 播放路径前缀是 `DEFAULT_BGM_BASE`；手机单文件构建脚本会把它改写为在线地址。
 - **调整配乐限制**：`app.js` 顶部的 `BGM_MAX_TRACKS`（首数）、`BGM_MAX_TRACK_BYTES`（单首大小）、`BGM_MAX_TOTAL_BYTES`（总大小）。配乐设置入口在 `index.html` 的 `#bgmDialog`，逻辑在 `Bgm` 对象与 `handleBgmFiles()` / `setBgmSource()` / `pickDefaultBgmTrack()`。
 
@@ -216,8 +221,8 @@
 - 视觉方向是「温暖、幽默、会呼吸的 16-bit 剪贴簿」：深靛蓝夜空 + 暖奶油纸张，珊瑚红、日光黄、薄荷绿与薰衣草紫作点缀。
 - 没有使用任何现成模板或外部图片：相机、小猫、电视、星空小镇、纸胶带、贴纸与空相框都是手写 SVG / CSS。正式版刻意不放示例照片，把三个首屏相框留成待填的空白——等你亲手放进来。
 - 图标用块状 / 硬边几何绘制，与像素视觉保持同一套语言；字体用 VT323 像素字 + Nunito / Barlow Condensed 英文 + 思源 / 微软雅黑中文回退 + Shadows Into Light / 楷体手写注脚。
-- 界面提示音与内置音乐盒用 WebAudio 实时合成；默认 BGM 是站主原创的 13 首 m4a 音频（`assets/bgm/`），默认不打扰，打开「声音 / 配乐」后才会播放。
+- 界面提示音与内置音乐盒用 WebAudio 实时合成；默认 BGM 是站主原创的 13 首 m4a 音频（`assets/bgm/`，96kbps AAC），默认不打扰，打开「声音 / 配乐」后才会播放。
 
 ---
 
-**像素日子 PIXEL DAYS · 把普通日子，过成限量版。**
+**HALCYON · 2026 YEARBOOK · 把普通日子，过成限量版。**
