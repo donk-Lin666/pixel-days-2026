@@ -166,7 +166,25 @@
   const BGM_MAX_TRACK_BYTES = 30 * 1024 * 1024;
   const BGM_MAX_TOTAL_BYTES = 100 * 1024 * 1024;
   const BGM_AUDIO_EXT = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg', flac: 'audio/flac', opus: 'audio/ogg', webm: 'audio/webm' };
-  let bgm = { tracks: [], source: 'musicbox', activeId: null, volume: 0.55 };
+  // Built-in playlist supplied by the site owner (all tracks original).
+  // The single-file mobile build rewrites DEFAULT_BGM_BASE to the hosted URL.
+  const DEFAULT_BGM_BASE = 'assets/bgm/';
+  const DEFAULT_BGM_TRACKS = [
+    { id: 'def-01', name: 'Differences', file: '01-differences.m4a', duration: 147 },
+    { id: 'def-02', name: 'Ghiblian Magic', file: '02-ghiblian-magic.m4a', duration: 156 },
+    { id: 'def-03', name: 'medicine', file: '03-medicine.m4a', duration: 217 },
+    { id: 'def-04', name: 'My Love Mine All Mine', file: '04-my-love-mine-all-mine.m4a', duration: 138 },
+    { id: 'def-05', name: 'Sample this', file: '05-sample-this.m4a', duration: 102 },
+    { id: 'def-06', name: 'TimeToLove', file: '06-timetolove.m4a', duration: 240 },
+    { id: 'def-07', name: '小步舞曲', file: '07-xiaobu-wuqu.m4a', duration: 260 },
+    { id: 'def-08', name: '情歌', file: '08-qingge.m4a', duration: 260 },
+    { id: 'def-09', name: '才二十三', file: '09-cai-ershisan.m4a', duration: 224 },
+    { id: 'def-10', name: '特别的人', file: '10-tebie-de-ren.m4a', duration: 259 },
+    { id: 'def-11', name: '绽放', file: '11-zhanfang.m4a', duration: 240 },
+    { id: 'def-12', name: '记忆停留的地方', file: '12-jiyi-tingliu-de-difang.m4a', duration: 203 },
+    { id: 'def-13', name: '讴歌', file: '13-ouge.m4a', duration: 136 }
+  ];
+  let bgm = { tracks: [], source: 'default', activeId: null, defaultId: 'def-01', volume: 0.55 };
 
   // The formal yearbook only accepts real, user-added photos. Old demo records
   // (which had no image data) are intentionally ignored, so upgrading an early
@@ -396,8 +414,8 @@
     chime() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.22, 'triangle', 0.04, i * 0.075)); },
     startMusic() {
       if (!this.enabled) return;
-      // A user-picked local soundtrack replaces the built-in music box.
-      if (bgm.source === 'local' && bgm.tracks.length) {
+      // The default playlist or a user-picked local soundtrack replaces the music box.
+      if (bgm.source === 'default' || (bgm.source === 'local' && bgm.tracks.length)) {
         if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
         Bgm.play('cinema');
         return;
@@ -431,6 +449,7 @@
     audio: null,
     url: '',
     loadedId: null,
+    loadedKind: null,
     context: null, // 'cinema' | 'preview' | null
 
     ensureAudio() {
@@ -442,17 +461,26 @@
       a.addEventListener('error', () => {
         if (!a.getAttribute('src')) return;
         if (!this.loadedId) return;
+        const wasDefault = this.loadedKind === 'default';
         this.loadedId = null;
+        this.loadedKind = null;
         this.pause();
         renderBgmUI();
-        showToast('这首音乐浏览器播放不了，换一首 MP3 / M4A / WAV 试试', '!', 5000);
+        showToast(
+          wasDefault
+            ? '默认 BGM 加载失败：请检查网络，或换用内置音乐盒 / 我的本地歌单'
+            : '这首音乐浏览器播放不了，换一首 MP3 / M4A / WAV 试试',
+          '!', 5200
+        );
       });
       this.audio = a;
       return a;
     },
 
     currentTrack() {
-      return bgm.tracks.find((t) => t.id === bgm.activeId) || bgm.tracks[0] || null;
+      if (bgm.source === 'default') return defaultBgmTrack();
+      if (bgm.source === 'local') return bgm.tracks.find((t) => t.id === bgm.activeId) || bgm.tracks[0] || null;
+      return null;
     },
 
     revokeUrl() {
@@ -463,30 +491,39 @@
     },
 
     async play(context = 'cinema') {
-      if (!bgm.tracks.length) return false;
       if (context === 'cinema') {
         const dlg = $('#cinemaDialog');
         if (!state.sound || !dlg || !dlg.open || !cinema.playing) return false;
       }
       const track = this.currentTrack();
       if (!track) return false;
-      if (track.id !== bgm.activeId) bgm.activeId = track.id;
+      const isDefault = bgm.source === 'default';
+      if (isDefault) bgm.defaultId = track.id;
+      else if (bgm.source === 'local' && track.id !== bgm.activeId) bgm.activeId = track.id;
       const a = this.ensureAudio();
       if (!a) return false;
-      if (this.loadedId !== track.id || !a.getAttribute('src')) {
+      const key = (isDefault ? 'default:' : 'local:') + track.id;
+      if (this.loadedId !== key || !a.getAttribute('src')) {
         this.revokeUrl();
         try {
-          this.url = URL.createObjectURL(new Blob([track.data], { type: track.type || 'audio/mpeg' }));
-          a.src = this.url;
-          a.load();
-          this.loadedId = track.id;
+          if (isDefault) {
+            a.src = typeof track.src === 'string' ? track.src : (DEFAULT_BGM_BASE + track.file);
+            a.load();
+          } else {
+            this.url = URL.createObjectURL(new Blob([track.data], { type: track.type || 'audio/mpeg' }));
+            a.src = this.url;
+            a.load();
+          }
+          this.loadedId = key;
+          this.loadedKind = isDefault ? 'default' : 'local';
         } catch (err) {
           this.loadedId = null;
+          this.loadedKind = null;
           showToast('这段音乐没能载入，换一首试试', '!', 4200);
           return false;
         }
       }
-      a.loop = bgm.tracks.length <= 1;
+      a.loop = bgm.source === 'local' ? bgm.tracks.length <= 1 : true;
       a.volume = clamp(Number(bgm.volume) || 0.55, 0, 1);
       this.context = context;
       try {
@@ -530,13 +567,14 @@
         } catch (err) { /* ignore */ }
       }
       this.loadedId = null;
+      this.loadedKind = null;
       this.context = null;
       if (hadContext) renderBgmUI();
     },
 
     onEnded() {
       if (this.context !== 'cinema' && this.context !== 'preview') return;
-      if (bgm.tracks.length <= 1) return;
+      if (bgm.source !== 'local' || bgm.tracks.length <= 1) return;
       const current = this.currentTrack();
       const index = bgm.tracks.indexOf(current);
       if (index < 0) return;
@@ -554,8 +592,8 @@
         renderBgmUI();
         return;
       }
-      if (!bgm.tracks.length) {
-        showToast('先选择一首本地音乐，再试听', '♪', 3200);
+      if (!this.currentTrack()) {
+        showToast(bgm.source === 'musicbox' ? '内置音乐盒不需要选歌，打开配乐即可播放' : '先选择一首本地音乐，再试听', '♪', 3200);
         return;
       }
       if ($('#cinemaDialog')?.open) return;
@@ -566,6 +604,21 @@
 
   function bgmTrackById(id) {
     return bgm.tracks.find((t) => t.id === id) || null;
+  }
+
+  function defaultBgmTrackById(id) {
+    const base = DEFAULT_BGM_TRACKS.find((t) => t.id === id) || DEFAULT_BGM_TRACKS[0];
+    if (!base) return null;
+    return { ...base, kind: 'default', src: DEFAULT_BGM_BASE + base.file };
+  }
+
+  function defaultBgmTrack() {
+    return defaultBgmTrackById(bgm.defaultId);
+  }
+
+  function formatBgmDuration(seconds) {
+    const s = Math.max(0, Math.round(Number(seconds) || 0));
+    return `${Math.floor(s / 60)}:${pad2(s % 60)}`;
   }
 
   function formatBgmSize(bytes) {
@@ -597,23 +650,32 @@
   async function loadBgmState() {
     let raw = null;
     try { raw = await idbGet('bgm'); } catch (err) { raw = null; }
+    bgm.tracks = [];
+    bgm.source = 'default';
+    bgm.defaultId = DEFAULT_BGM_TRACKS[0]?.id || 'def-01';
+    bgm.activeId = null;
+    bgm.volume = 0.55;
     if (raw && typeof raw === 'object') {
       bgm.tracks = validateBgmTracks(raw.tracks);
-      bgm.source = raw.source === 'local' && bgm.tracks.length ? 'local' : 'musicbox';
+      if (DEFAULT_BGM_TRACKS.some((t) => t.id === raw.defaultId)) bgm.defaultId = raw.defaultId;
+      if (raw.source === 'default') bgm.source = 'default';
+      else if (raw.source === 'local' && bgm.tracks.length) bgm.source = 'local';
+      else if (raw.source === 'musicbox') bgm.source = 'musicbox';
+      else bgm.source = 'default';
       bgm.activeId = bgm.tracks.some((t) => t.id === raw.activeId) ? raw.activeId : (bgm.tracks[0]?.id || null);
       const v = Number(raw.volume);
       bgm.volume = Number.isFinite(v) ? clamp(v, 0, 1) : 0.55;
     }
-    if (!bgm.tracks.length) bgm.source = 'musicbox';
   }
 
   async function saveBgmState() {
     try {
       await idbSet('bgm', {
-        version: 1,
+        version: 2,
         tracks: bgm.tracks,
         source: bgm.source,
         activeId: bgm.activeId,
+        defaultId: bgm.defaultId,
         volume: bgm.volume
       });
       return true;
@@ -630,6 +692,30 @@
     $$('.bgm-source-btn').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(btn.dataset.bgmSource === bgm.source));
     });
+    const isDefault = bgm.source === 'default';
+    const isLocal = bgm.source === 'local';
+    const isMusicbox = bgm.source === 'musicbox';
+
+    const defaultList = $('#bgmDefaultList');
+    if (defaultList) {
+      defaultList.innerHTML = DEFAULT_BGM_TRACKS.map((t, i) => {
+        const active = t.id === bgm.defaultId;
+        return `<li class="bgm-track${active ? ' is-active' : ''}" data-bgm-default-id="${esc(t.id)}">`
+          + `<button type="button" class="bgm-track-pick" data-bgm-default-pick="${esc(t.id)}" aria-pressed="${active}"><span class="bgm-track-num">${pad2(i + 1)}</span><span class="bgm-track-info"><b class="bgm-track-name">${esc(t.name)}</b><small>${formatBgmDuration(t.duration)} · 原创配乐</small></span><span class="bgm-track-flag" aria-hidden="true">${active ? '✦ 当前' : '选这首'}</span></button></li>`;
+      }).join('');
+    }
+    const defaultCount = $('#bgmDefaultCount');
+    if (defaultCount) {
+      const totalSec = DEFAULT_BGM_TRACKS.reduce((sum, t) => sum + (t.duration || 0), 0);
+      defaultCount.textContent = `${DEFAULT_BGM_TRACKS.length} 首 · 约 ${Math.round(totalSec / 60)} 分钟`;
+    }
+    const defaultPanel = $('#bgmDefaultPanel');
+    if (defaultPanel) defaultPanel.hidden = !isDefault;
+    const customPanel = $('#bgmPlaylist');
+    if (customPanel) customPanel.hidden = !isLocal;
+    const musicboxNote = $('#bgmMusicboxNote');
+    if (musicboxNote) musicboxNote.hidden = !isMusicbox;
+
     const has = bgm.tracks.length > 0;
     list.innerHTML = bgm.tracks.map((t, i) => {
       const active = t.id === bgm.activeId;
@@ -648,12 +734,13 @@
     if (preview) {
       const cinemaOpen = !!$('#cinemaDialog')?.open;
       const isPreview = Bgm.context === 'preview';
-      preview.disabled = !has || cinemaOpen;
+      const hasCurrent = isDefault ? !!defaultBgmTrack() : (isLocal && has);
+      preview.disabled = !hasCurrent || cinemaOpen || isMusicbox;
       preview.setAttribute('aria-pressed', String(isPreview));
       const use = preview.querySelector('use');
       if (use) use.setAttribute('href', isPreview ? '#i-pause' : '#i-play');
       const label = preview.querySelector('span');
-      if (label) label.textContent = cinemaOpen ? '放映中' : (isPreview ? '暂停试听' : '试听当前');
+      if (label) label.textContent = cinemaOpen ? '放映中' : (isMusicbox ? '音乐盒模式' : (isPreview ? '暂停试听' : '试听当前'));
     }
     const vol = $('#bgmVolume');
     if (vol) {
@@ -687,22 +774,27 @@
   }
 
   async function setBgmSource(source) {
-    if (source !== 'musicbox' && source !== 'local') return;
+    if (source !== 'musicbox' && source !== 'local' && source !== 'default') return;
     if (source === 'local' && !bgm.tracks.length) {
       showToast('先从本地选几首歌，再切到「我的本地歌单」吧', '♪', 3600);
       return;
     }
-    if (bgm.source === source) { renderBgmUI(); return; }
+    if (bgm.source === source) {
+      if (source !== 'musicbox' && !state.sound) setSoundEnabled(true, { silent: true });
+      renderBgmUI();
+      return;
+    }
     const prevSource = bgm.source;
     bgm.source = source;
+    if (source === 'default' && !defaultBgmTrack()) bgm.defaultId = DEFAULT_BGM_TRACKS[0]?.id || null;
     if (bgm.tracks.length && !bgm.tracks.some((t) => t.id === bgm.activeId)) bgm.activeId = bgm.tracks[0].id;
     Bgm.unload();
     const saved = await saveBgmState();
     if (!saved) { bgm.source = prevSource; renderBgmUI(); return; }
-    if (source === 'local' && !state.sound) setSoundEnabled(true, { silent: true });
+    if (source !== 'musicbox' && !state.sound) setSoundEnabled(true, { silent: true });
     restartCinemaMusic();
     renderBgmUI();
-    showToast(source === 'local' ? '放映配乐已切换到你的本地歌单' : '放映配乐已切换回内置音乐盒', '♪', 2600);
+    showToast(source === 'local' ? '放映配乐已切换到你的本地歌单' : (source === 'default' ? '放映配乐已切换到默认 BGM' : '放映配乐已切换回内置音乐盒'), '♪', 2600);
   }
 
   async function handleBgmFiles(fileList) {
@@ -767,39 +859,62 @@
   }
 
   async function pickBgmTrack(id) {
-    if (!bgmTrackById(id) || bgm.activeId === id) { renderBgmUI(); return; }
+    if (!bgmTrackById(id) || (bgm.source === 'local' && bgm.activeId === id)) { renderBgmUI(); return; }
+    const before = { source: bgm.source, activeId: bgm.activeId };
     const wasPreview = Bgm.context === 'preview';
     const prevSource = bgm.source;
     Bgm.unload();
     bgm.activeId = id;
     bgm.source = 'local';
     const saved = await saveBgmState();
-    if (!saved) { renderBgmUI(); return; }
+    if (!saved) { bgm.source = before.source; bgm.activeId = before.activeId; renderBgmUI(); return; }
     if (!state.sound) setSoundEnabled(true, { silent: true });
     if (wasPreview) Bgm.play('preview');
     else restartCinemaMusic();
     renderBgmUI();
-    if (prevSource === 'musicbox') showToast('已切到「我的本地歌单」：' + bgmTrackById(id).name, '♪', 3000);
+    if (prevSource !== 'local') showToast('已切到「我的本地歌单」：' + bgmTrackById(id).name, '♪', 3000);
+  }
+
+  async function pickDefaultBgmTrack(id) {
+    const target = DEFAULT_BGM_TRACKS.find((t) => t.id === id);
+    if (!target) return;
+    if (bgm.source === 'default' && bgm.defaultId === id) {
+      if (!state.sound) setSoundEnabled(true, { silent: true });
+      renderBgmUI();
+      return;
+    }
+    const before = { source: bgm.source, defaultId: bgm.defaultId };
+    const wasPreview = Bgm.context === 'preview';
+    Bgm.unload();
+    bgm.source = 'default';
+    bgm.defaultId = id;
+    const saved = await saveBgmState();
+    if (!saved) { bgm.source = before.source; bgm.defaultId = before.defaultId; renderBgmUI(); return; }
+    if (!state.sound) setSoundEnabled(true, { silent: true });
+    if (wasPreview) Bgm.play('preview');
+    else restartCinemaMusic();
+    renderBgmUI();
+    if (before.source !== 'default') showToast('已切到默认 BGM：' + target.name, '♪', 2800);
   }
 
   async function removeBgmTrack(id) {
     const track = bgmTrackById(id);
     if (!track) return;
     const before = { tracks: bgm.tracks.slice(), source: bgm.source, activeId: bgm.activeId };
-    const wasActive = bgm.activeId === id;
+    const wasLocalActive = bgm.source === 'local' && bgm.activeId === id;
     const wasPlaying = !!Bgm.context;
-    if (wasActive) Bgm.unload();
+    if (wasLocalActive) Bgm.unload();
     bgm.tracks = bgm.tracks.filter((t) => t.id !== id);
-    if (wasActive) bgm.activeId = bgm.tracks[0]?.id || null;
-    if (!bgm.tracks.length) bgm.source = 'musicbox';
+    if (bgm.activeId === id) bgm.activeId = bgm.tracks[0]?.id || null;
+    if (!bgm.tracks.length && bgm.source === 'local') bgm.source = 'musicbox';
     const saved = await saveBgmState();
     if (!saved) {
       bgm.tracks = before.tracks; bgm.source = before.source; bgm.activeId = before.activeId;
       renderBgmUI();
       return;
     }
-    if (wasActive && bgm.tracks.length && wasPlaying && Bgm.context !== 'preview') restartCinemaMusic();
-    else if (!bgm.tracks.length) restartCinemaMusic();
+    if (wasLocalActive && wasPlaying) restartCinemaMusic();
+    else if (!bgm.tracks.length && bgm.source === 'musicbox' && wasLocalActive) restartCinemaMusic();
     renderBgmUI();
     showToast(`已从歌单移除「${track.name}」`, '♪', 2800);
   }
@@ -3382,6 +3497,10 @@
     $$('.bgm-source-btn').forEach((btn) => {
       btn.addEventListener('click', () => setBgmSource(btn.dataset.bgmSource));
     });
+    $('#bgmDefaultList')?.addEventListener('click', (event) => {
+      const pick = event.target.closest('[data-bgm-default-pick]');
+      if (pick) pickDefaultBgmTrack(pick.dataset.bgmDefaultPick);
+    });
     $('#bgmList')?.addEventListener('click', (event) => {
       const del = event.target.closest('[data-bgm-del]');
       if (del) { removeBgmTrack(del.dataset.bgmDel); return; }
@@ -3496,11 +3615,13 @@
     getState: () => ({ cards: state.cards, sound: state.sound, filters: { ...filters } }),
     getStats: () => computeStats(),
     getBgm: () => ({
-      source: bgm.source, activeId: bgm.activeId, volume: bgm.volume,
+      source: bgm.source, activeId: bgm.activeId, defaultId: bgm.defaultId, volume: bgm.volume,
       context: Bgm.context, paused: Bgm.audio ? Bgm.audio.paused : null,
       currentTime: Bgm.audio ? Bgm.audio.currentTime : 0,
       duration: Bgm.audio && Number.isFinite(Bgm.audio.duration) ? Bgm.audio.duration : 0,
-      tracks: bgm.tracks.map((t) => ({ id: t.id, name: t.name, type: t.type, size: t.size }))
+      loadedKind: Bgm.loadedKind,
+      tracks: bgm.tracks.map((t) => ({ id: t.id, name: t.name, type: t.type, size: t.size })),
+      defaultTracks: DEFAULT_BGM_TRACKS.map((t) => ({ id: t.id, name: t.name, duration: t.duration, src: DEFAULT_BGM_BASE + t.file }))
     }),
     openAdd: () => openEditorForAdd(),
     openManage: () => openManage(),

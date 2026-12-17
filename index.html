@@ -985,9 +985,13 @@
         <button type="button" class="round-close" id="bgmClose" aria-label="关闭配乐设置"><svg class="icon"><use href="#i-close"></use></svg></button>
       </header>
       <div class="bgm-body">
-        <p class="bgm-lead">给这一年的放映配一首自己的歌。可以保留内置音乐盒，也可以从手机 / 电脑里选几首本地音乐，组成只属于你的 BGM 歌单。</p>
+        <p class="bgm-lead">给这一年的放映配一首自己的歌。可以直接从默认 BGM 里选一首，也可以保留内置音乐盒，或从手机 / 电脑里选几首本地音乐，组成只属于你的 BGM 歌单。</p>
         <div class="bgm-source" role="group" aria-label="配乐来源">
-          <button type="button" class="bgm-source-btn" data-bgm-source="musicbox" aria-pressed="true">
+          <button type="button" class="bgm-source-btn" data-bgm-source="default" aria-pressed="true">
+            <svg class="icon"><use href="#i-volume"></use></svg>
+            <span><b>默认 BGM</b><small>13 首原创配乐 · 点一首当作放映背景</small></span>
+          </button>
+          <button type="button" class="bgm-source-btn" data-bgm-source="musicbox" aria-pressed="false">
             <svg class="icon"><use href="#i-sparkle"></use></svg>
             <span><b>内置音乐盒</b><small>轻巧的 WebAudio 小旋律，不需要选歌</small></span>
           </button>
@@ -996,7 +1000,21 @@
             <span><b>我的本地歌单</b><small>从设备选 mp3 / m4a / wav / ogg，本地播放</small></span>
           </button>
         </div>
-        <div class="bgm-playlist">
+
+        <div class="bgm-playlist bgm-default-panel" id="bgmDefaultPanel">
+          <div class="bgm-list-head">
+            <h3>默认 BGM <span id="bgmDefaultCount">13 首 · 约 43 分钟</span></h3>
+            <span class="bgm-default-hint">选一首，放映时循环播放</span>
+          </div>
+          <ul class="bgm-list bgm-default-list" id="bgmDefaultList"></ul>
+        </div>
+
+        <div class="bgm-musicbox-note" id="bgmMusicboxNote" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg>
+          <div><b>内置音乐盒</b><p>不用选歌。打开「声音 / 配乐」后，放映时会播放轻巧的 WebAudio 小旋律。</p></div>
+        </div>
+
+        <div class="bgm-playlist" id="bgmPlaylist" hidden>
           <div class="bgm-list-head">
             <h3>我的歌单 <span id="bgmCount">0 / 6</span></h3>
             <button type="button" class="btn btn-plain btn-sm" id="bgmAddBtn"><svg class="icon"><use href="#i-plus"></use></svg><span>选择音乐文件</span></button>
@@ -1012,7 +1030,7 @@
             <span id="bgmVolumeLabel">55%</span>
           </label>
         </div>
-        <p class="bgm-note"><svg class="icon"><use href="#i-lock"></use></svg> 歌单只保存在这台设备的浏览器里，不会上传；不随照片备份 JSON 导出，清理缓存或换设备后需重新选择。无需登录任何音乐 App。</p>
+        <p class="bgm-note"><svg class="icon"><use href="#i-lock"></use></svg> 默认 BGM 随网站提供；我的本地歌单只保存在这台设备的浏览器里，不会上传，也不随照片备份 JSON 导出，清理缓存或换设备后需重新选择。无需登录任何音乐 App。</p>
       </div>
     </div>
   </dialog>

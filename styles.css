@@ -1723,6 +1723,7 @@ dialog.bgm-dialog { width: min(640px, calc(100vw - 32px)) !important; }
 .bgm-source-btn small { font-size: 10.5px; line-height: 1.5; color: var(--ink-soft); font-weight: 500; }
 .bgm-source-btn:hover { border-color: var(--ink); background: #FFF6E0; transform: translateY(-1px); }
 .bgm-source-btn[aria-pressed="true"] { background: var(--yellow-soft, #FFF0BE); border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.bgm-source-btn[data-bgm-source="default"] { grid-column: 1 / -1; }
 .bgm-playlist {
   border: 2px dashed rgba(42, 36, 59, .22); border-radius: 14px; padding: 12px 12px 10px;
   background: rgba(255, 251, 241, .75); margin-bottom: 14px;
@@ -1760,6 +1761,18 @@ dialog.bgm-dialog { width: min(640px, calc(100vw - 32px)) !important; }
 .bgm-volume #bgmVolumeLabel { font-family: var(--font-pixel); font-weight: 400; font-size: 15px; line-height: 1; color: var(--ink); min-width: 36px; text-align: right; letter-spacing: .03em; }
 .bgm-note { display: flex; align-items: flex-start; gap: 5px; margin: 0; font-weight: 500; font-size: 10.5px; line-height: 1.7; color: var(--ink-soft); }
 .bgm-note .icon { width: 12px; height: 12px; flex: none; margin-top: 3px; }
+.bgm-default-hint { font-family: var(--font-pixel); font-weight: 400; font-size: 12px; line-height: 1.4; letter-spacing: .04em; color: var(--ink-soft); white-space: nowrap; }
+.bgm-default-list { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.bgm-default-list .bgm-track-pick { padding: 7px 9px; }
+.bgm-default-list .bgm-track-name { font-size: 11.5px; }
+.bgm-default-list .bgm-track-flag { font-size: 11px; }
+.bgm-musicbox-note {
+  display: flex; align-items: flex-start; gap: 10px; padding: 16px 14px; margin-bottom: 14px;
+  border: 2px dashed rgba(42, 36, 59, .22); border-radius: 14px; background: rgba(255, 251, 241, .75);
+}
+.bgm-musicbox-note > .icon { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+.bgm-musicbox-note b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 14px; line-height: 1.4; margin-bottom: 2px; }
+.bgm-musicbox-note p { margin: 0; font-weight: 500; font-size: 11.5px; line-height: 1.8; color: var(--ink-soft); }
 
 @media (max-width: 560px) {
   dialog.bgm-dialog { width: calc(100vw - 20px) !important; }
@@ -1767,6 +1780,8 @@ dialog.bgm-dialog { width: min(640px, calc(100vw - 32px)) !important; }
   .bgm-source { grid-template-columns: 1fr; gap: 8px; }
   .bgm-source-btn { padding: 9px 10px; }
   .bgm-list-head { align-items: flex-start; flex-wrap: wrap; }
+  .bgm-default-hint { white-space: normal; }
+  .bgm-default-list { grid-template-columns: 1fr; }
   .bgm-track-flag { display: none; }
   .bgm-track-pick { padding: 8px; gap: 7px; }
   .bgm-controls { gap: 10px; }
