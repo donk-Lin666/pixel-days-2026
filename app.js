@@ -825,6 +825,7 @@
       return;
     }
     const prevSource = bgm.source;
+    const wasPreview = Bgm.context === 'preview' && !$('#cinemaDialog')?.open;
     bgm.source = source;
     if (source === 'default' && !defaultBgmTrack()) bgm.defaultId = DEFAULT_BGM_TRACKS[0]?.id || null;
     if (bgm.tracks.length && !bgm.tracks.some((t) => t.id === bgm.activeId)) bgm.activeId = bgm.tracks[0].id;
@@ -834,6 +835,7 @@
     if (source !== 'musicbox' && !state.sound) setSoundEnabled(true, { silent: true });
     if (source === 'default') Bgm.prepare();
     restartCinemaMusic();
+    if (wasPreview && source !== 'musicbox') Bgm.play('preview');
     renderBgmUI();
     showToast(source === 'local' ? '放映配乐已切换到你的本地歌单' : (source === 'default' ? '放映配乐已切换到默认 BGM' : '放映配乐已切换回内置音乐盒'), '♪', 2600);
   }
